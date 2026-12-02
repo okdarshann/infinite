@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Life Sheet – Habit Tracker · Infinite</title>
+  <meta name="description" content="Build your own tables with + Sheet, + Row and + Col. A spreadsheet-style tracker for habits.">
+  <link rel="icon" href="../deserve.png" type="image/png">
+  <link rel="stylesheet" href="../static/css/style.css?v=38">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" defer></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" defer></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js" defer></script>
+  <script src="../static/js/native.js?v=1" defer></script>
+  <script src="../static/js/auth.js?v=12" defer></script>
+  <script src="../static/js/sticky-notes.js?v=2" defer></script>
+  <script src="../static/js/lifesheet.js?v=2" defer></script>
+  <link rel="stylesheet" href="../static/css/mobile.css?v=11">
+  <script src="../static/js/mobile-responsive.js?v=3" defer></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="side-logo">
+      <img src="../deserve.png" alt="Infinite">
+      <div><div class="t1">Infinite</div><div class="t2">We deserve better</div></div>
+    </div>
+    <nav class="side-nav">
+      <a class="nav-item" href="../"><i class="fa-solid fa-house"></i><em>Overview</em></a>
+      <a class="nav-item" href="../calendar/index.html"><i class="fa-solid fa-calendar-week"></i><em>Life Calendar</em></a>
+      <a class="nav-item" href="../notepad/index.html"><i class="fa-solid fa-book"></i><em>Notepad &amp; Docs</em></a>
+      <a class="nav-item" href="../team/index.html"><i class="fa-solid fa-users"></i><em>Team Goals</em></a>
+      <a class="nav-item active" href="index.html"><i class="fa-solid fa-table"></i><em>Life Sheet</em></a>
+    </nav>
+    <div class="side-foot">
+      <div class="sync-row"><span class="sync-dot"></span><span>TABLES · CELLS · STREAKS</span></div>
+      <div class="user-chip">
+        <div class="avatar" id="user-initial">?</div>
+        <div><div class="nm" id="user-name">Guest</div><div class="rl">MEMBER</div></div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main-wrap">
+    <div class="topbar">
+      <span class="crumb">INFINITE &nbsp;›&nbsp; <b>LIFE SHEET</b></span>
+      <div class="top-actions">
+        <div id="auth-account-actions" class="auth-account-actions" hidden></div>
+      </div>
+    </div>
+
+    <div class="page page-wide">
+      <div class="page-head">
+        <div>
+          <div class="kicker"><span class="dot"></span>HABIT TRACKER</div>
+          <h1 class="page-title">Life Sheet</h1>
+          <div class="page-sub">Build your own tables with + Sheet, + Row and + Col</div>
+        </div>
+      </div>
+
+      <section class="sheet-panel">
+        <div class="sheet-top">
+          <div id="sheet-tabs" class="sheet-tabs"></div>
+          <div class="sheet-tools">
+            <button class="tool-btn" id="add-sheet-btn" type="button">+ Sheet</button>
+            <button class="tool-btn" id="add-sheet-row" type="button">+ Row</button>
+            <button class="tool-btn" id="add-sheet-col" type="button">+ Col</button>
+            <button class="tool-btn danger" id="delete-sheet-btn" type="button" title="Delete this sheet" aria-label="Delete this sheet"><i class="fa-solid fa-trash-can"></i></button>
+          </div>
+        </div>
+        <div class="sheet-fmt">
+          <span class="name-box" id="sheet-namebox">Tap a cell</span>
+          <button type="button" class="fmt-btn" id="fmt-color" disabled title="Colour cell" aria-label="Colour cell"><i class="fa-solid fa-fill-drip"></i><span>Colour</span></button>
+          <span class="fmt-hint">Tap a row number or column ▾ for more</span>
+        </div>
+        <div class="sheet-wrap"><table class="lsheet" id="life-sheet"></table></div>
+        <div class="sheet-foot"><span id="sheet-stats">ROWS: 0</span></div>
+      </section>
+    </div>
+  </div>
+
+  <div class="color-pop" id="sheet-color-pop">
+<div class="cp-title" id="color-title">CELL COLOR</div>
+<div class="color-grid" id="color-grid"></div>
+<button class="cp-none" id="color-none" type="button">× &nbsp;No color</button>
+<button class="cp-none cp-delete" id="color-delete" type="button" hidden><i class="fa-solid fa-trash-can"></i> &nbsp;<span id="color-delete-label">Delete</span></button>
+  </div>
+
+  <div class="toast" id="toast">Saved</div>
+
+  <!-- Sticky notes dialog -->
+  <dialog id="sticky-notes-dialog" class="goal-dialog sticky-notes-dialog">
+    <form method="dialog">
+      <h3>Sticky Notes <span class="sticky-notes-subtitle">Important reminders</span></h3>
+      <div class="sticky-add-row"><input type="text" id="sticky-note-text" placeholder="Add an important task..." maxlength="200"><button type="button" class="dialog-btn primary" id="sticky-add-btn">Add</button></div>
+      <div id="sticky-notes-list" class="sticky-notes-list"></div>
+      <div class="sticky-glow-toggle-row"><span class="sticky-toggle-label">Glow reminder on header<span class="sticky-toggle-hint">Pulses while tasks are pending</span></span><label class="switch"><input type="checkbox" id="sticky-glow-toggle" checked aria-label="Enable glow reminder"><span class="switch-slider"></span></label></div>
+      <div class="dialog-buttons"><button type="button" class="dialog-btn secondary" id="sticky-notes-close">Close</button></div>
+    </form>
+  </dialog>
+  <div class="sticky-reminder-overlay" id="sticky-reminder-overlay" hidden>
+    <div class="sticky-reminder-modal" role="alertdialog" aria-modal="true">
+      <div class="sticky-reminder-icon"><i class="fa-solid fa-thumbtack"></i></div>
+      <h2>You have pending important tasks</h2>
+      <ul class="sticky-reminder-list" id="sticky-reminder-list"></ul>
+      <div class="sticky-reminder-actions"><button type="button" class="auth-button auth-button-primary" id="sticky-reminder-open">Open sticky notes</button><button type="button" class="auth-back-button" id="sticky-reminder-dismiss">Dismiss for now</button></div>
+    </div>
+  </div>
+
+  <!-- Password dialog (auth.js) -->
+  <dialog id="password-dialog" class="auth-password-dialog">
+    <form class="auth-form" id="password-form" novalidate>
+      <h2>Update password</h2>
+      <p class="auth-password-warning">Please save your password somewhere else too. This site does not offer password recovery.</p>
+      <label for="current-password">Current password</label>
+      <input id="current-password" type="password" autocomplete="current-password" required>
+      <label for="new-password">New password</label>
+      <input id="new-password" type="password" autocomplete="new-password" minlength="6" required>
+      <label for="confirm-password">Confirm new password</label>
+      <input id="confirm-password" type="password" autocomplete="new-password" minlength="6" required>
+      <p class="auth-error" id="password-error" role="alert"></p>
+      <button type="submit" class="auth-button auth-button-primary" id="password-submit">Update password</button>
+      <button type="button" class="auth-back-button" id="password-cancel">Cancel</button>
+    </form>
+  </dialog>
+
+  <!-- Auth overlay (auth.js) -->
+  <div class="auth-overlay" id="auth-overlay" hidden>
+    <section class="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+      <div>
+        <span class="auth-kicker">WELCOME TO INFINITE</span>
+        <h1 id="auth-title">Make this time yours.</h1>
+        <p id="auth-description">Sign in to keep your progress with you, or continue locally as a guest.</p>
+      </div>
+      <div class="auth-choice-buttons" id="auth-choice-buttons">
+        <button type="button" class="auth-button auth-button-primary" data-auth-choice="signin">Sign In</button>
+        <button type="button" class="auth-button" data-auth-choice="signup">Sign Up</button>
+        <button type="button" class="auth-button auth-button-quiet" data-auth-choice="guest">Continue as Guest</button>
+      </div>
+      <form class="auth-form" id="auth-form" hidden novalidate>
+        <div class="auth-name-field" id="auth-name-field" hidden>
+          <label for="auth-name">Name</label>
+          <input id="auth-name" name="name" type="text" autocomplete="name" placeholder="What should we call you?">
+        </div>
+        <label for="auth-email">Email</label>
+        <input id="auth-email" name="email" type="email" autocomplete="email" required>
+        <label for="auth-password">Password</label>
+        <input id="auth-password" name="password" type="password" autocomplete="current-password" minlength="6" required>
+        <p class="auth-error" id="auth-error" role="alert"></p>
+        <button type="submit" class="auth-button auth-button-primary" id="auth-submit">Sign In</button>
+        <button type="button" class="auth-inline-toggle" id="auth-mode-toggle">Don't have an account? <span>Sign up</span></button>
+        <button type="button" class="auth-back-button" id="auth-back">Back</button>
+      </form>
+      <div class="auth-guest-confirm" id="auth-guest-confirm" hidden>
+        <div class="auth-guest-icon"><i class="fa-solid fa-hard-drive"></i></div>
+        <p class="auth-guest-message">As a guest, your goals, notes, and calendar are saved only in this browser on this device. Team features require an account. Sign in or create an account to use them.</p>
+        <div class="auth-guest-name-field">
+          <label for="auth-guest-name">Name (optional)</label>
+          <input id="auth-guest-name" type="text" autocomplete="name" placeholder="What should we call you?">
+        </div>
+        <button type="button" class="auth-button auth-button-primary" id="auth-guest-confirm-btn">Got it, continue as guest</button>
+        <button type="button" class="auth-button auth-button-quiet" id="auth-guest-signup-btn">Sign up instead</button>
+        <button type="button" class="auth-back-button" id="auth-guest-back">Back</button>
+      </div>
+      <p class="auth-status" id="auth-status" role="status" aria-live="polite"></p>
+    </section>
+  </div>
+</body>
+</html>

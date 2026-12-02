@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>AI Chat - Infinite</title>
+  <link rel="icon" href="../deserve.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="../static/css/ai-chat.css?v=2">
+  <script src="../static/js/native.js?v=1" defer></script>
+  <script src="../static/js/ai-chat.js?v=3" defer></script>
+</head>
+<body>
+  <div class="ai-app" id="ai-app">
+
+    <!-- ============ Sidebar ============ -->
+    <aside class="ai-side" id="ai-side">
+      <div class="ai-side-top">
+        <button type="button" class="ai-icon-btn" id="ai-side-toggle" aria-label="Toggle sidebar">
+          <i class="fa-regular fa-square"></i>
+        </button>
+        <img class="ai-brand-logo" src="../deserve.png" alt="">
+        <span class="ai-brand">Infinite AI</span>
+      </div>
+
+      <nav class="ai-side-nav">
+        <button type="button" class="ai-nav active" id="ai-new-chat"><i class="fa-solid fa-plus"></i><span>New chat</span></button>
+      </nav>
+
+      <div class="ai-search" id="ai-search">
+        <input type="search" id="ai-search-input" placeholder="Search chats" autocomplete="off">
+      </div>
+
+      <div class="ai-side-label">Chats</div>
+      <div class="ai-chat-list" id="ai-chat-list"></div>
+
+      <div class="ai-side-foot">
+        <button type="button" class="ai-clear" id="ai-clear-chats"><i class="fa-regular fa-trash-can"></i><span>Clear chats</span></button>
+      </div>
+    </aside>
+    <div class="ai-scrim" id="ai-scrim"></div>
+
+    <!-- ============ Main ============ -->
+    <main class="ai-main" id="ai-main">
+      <header class="ai-top">
+        <button type="button" class="ai-icon-btn ai-menu-btn" id="ai-menu-btn" aria-label="Open sidebar">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+        <div class="ai-top-title" id="ai-top-title"></div>
+        <a class="ai-icon-btn" href="../index.html" aria-label="Back to dashboard" title="Back to dashboard">
+          <i class="fa-solid fa-xmark"></i>
+        </a>
+      </header>
+
+      <section class="ai-messages" id="ai-messages" aria-live="polite"></section>
+
+      <div class="ai-hero" id="ai-hero">
+        <h1 class="ai-greet"><img class="ai-greet-logo" src="../deserve.png" alt="Infinite"><span id="ai-greet-text">Good afternoon</span></h1>
+      </div>
+
+      <div class="ai-composer-wrap">
+        <div class="ai-composer" id="ai-composer">
+          <textarea id="ai-input" rows="1" placeholder="How can I help you today?" aria-label="Message"></textarea>
+          <div class="ai-composer-row">
+            <button type="button" class="ai-icon-btn" id="ai-attach" aria-label="Add" title="Add"><i class="fa-solid fa-plus"></i></button>
+            <span class="ai-grow"></span>
+            <span class="ai-model" id="ai-model">Infinite AI</span>
+            <button type="button" class="ai-send" id="ai-send" aria-label="Send message" disabled>
+              <i class="fa-solid fa-arrow-up"></i>
+            </button>
+          </div>
+        </div>
+        <p class="ai-disclaimer">AI can make mistakes. Please double-check responses.</p>
+      </div>
+    </main>
+  </div>
+</body>
+</html>
